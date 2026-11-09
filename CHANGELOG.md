@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+Fixes from creating stories on the live canary.
+
+- `create-stories.mjs` records each Issue the moment it exists and each later step (board,
+  sub-issue link) as it completes, so a run that stops part-way never creates a duplicate.
+- An Issue GitHub has already put on the board (new boards auto-add sub-issues) is found
+  and still set to Backlog, instead of failing with "Content already exists".
+- Evidence quotes render as separate quotes on GitHub.
+
 ## 0.2.0
 
 - New skill, `/aisdlc:discovery`: reads a discovery meeting transcript, works out who is a

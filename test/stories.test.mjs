@@ -7,7 +7,10 @@ import { test } from 'node:test';
 import { classify } from '../plugins/aisdlc/lib/commands.mjs';
 import { applyStories, checkPolicy, epicBody, planStories, storyBody, validateProposal } from '../plugins/aisdlc/lib/stories.mjs';
 import { init } from '../plugins/aisdlc/lib/scaffold.mjs';
+import { GhError } from '../plugins/aisdlc/lib/gh.mjs';
 import { config, fakeGh, tempRepo } from './helpers.mjs';
+
+const ghErrorWith = (stderr) => new GhError(['project', 'item-add'], stderr, 1);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EXAMPLE = path.resolve(HERE, '../plugins/aisdlc/skills/discovery/example-proposal.json');
@@ -68,10 +71,10 @@ test('apply creates epics first, links each story to its epic, and puts all in B
   const saves = [];
   const done = applyStories({ cfg, gh, proposal: approved(), save: (r) => saves.push(r) });
   assert.deepEqual(done, {
-    E1: { number: 41, url: 'https://github.com/acme/widgets/issues/41' },
+    E1: { number: 41, url: 'https://github.com/acme/widgets/issues/41', onBoard: true },
     E2: { number: 12, existing: true },
-    S1: { number: 42, url: 'https://github.com/acme/widgets/issues/42' },
-    S2: { number: 43, url: 'https://github.com/acme/widgets/issues/43' },
+    S1: { number: 42, url: 'https://github.com/acme/widgets/issues/42', onBoard: true, linked: true },
+    S2: { number: 43, url: 'https://github.com/acme/widgets/issues/43', onBoard: true, linked: true },
   });
   const creates = calls.filter((c) => c.args[1] === 'create');
   assert.deepEqual(creates.map((c) => c.args[c.args.indexOf('--title') + 1]), ['Dispatchers can plan a day\'s jobs', 'See every unassigned job for a day', 'Warn before double-booking a technician']);
@@ -85,7 +88,32 @@ test('apply creates epics first, links each story to its epic, and puts all in B
   const backlog = calls.filter((c) => c.args.includes('item-edit'));
   assert.equal(backlog.length, 3);
   assert.ok(backlog.every((c) => c.args.includes('backlog-id')));
-  assert.equal(saves.length, 4, 'results saved after every Issue');
+  assert.equal(saves.length, 9, 'results saved after every Issue and every step');
+});
+
+test('a story already on the board (GitHub auto-adds sub-issues) still gets Backlog', () => {
+  const p = approved();
+  const { gh, calls } = fakeGh([
+    ['issue create', 'https://github.com/acme/widgets/issues/42\n'],
+    ['project item-add', ghErrorWith('GraphQL: Content already exists in this project (addProjectV2ItemById)')],
+    ['project item-list', { items: [{ id: 'PVTI_found', content: { url: 'https://github.com/acme/widgets/issues/42' } }] }],
+  ]);
+  const single = { ...p, epics: [], stories: [{ ...p.stories[0], epic: undefined }] };
+  applyStories({ cfg, gh, proposal: single, wait: () => {} });
+  const edit = calls.find((c) => c.args.includes('item-edit'));
+  assert.ok(edit.args.includes('PVTI_found'));
+});
+
+test('a run that stopped after creating a story resumes without a duplicate', () => {
+  const p = approved();
+  const partial = {
+    E1: { number: 41, url: 'u41', onBoard: true }, E2: { number: 12, existing: true },
+    S1: { number: 42, url: 'https://github.com/acme/widgets/issues/42' },
+  };
+  const { gh, calls } = githubFake();
+  const done = applyStories({ cfg, gh, proposal: p, results: partial });
+  assert.equal(calls.filter((c) => c.args[1] === 'create').length, 1, 'only S2 is created');
+  assert.deepEqual(done.S1, { number: 42, url: 'https://github.com/acme/widgets/issues/42', onBoard: true, linked: true });
 });
 
 test('apply resumes: a second run creates nothing', () => {

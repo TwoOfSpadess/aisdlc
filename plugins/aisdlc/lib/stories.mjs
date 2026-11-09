@@ -67,7 +67,8 @@ export function storyBody(story, p) {
     '### Acceptance criteria', '', checklist(story.criteria), '',
     '### Open questions', '', questions.length ? checklist(questions) : 'None raised in the meeting.', '',
     ...(story.notes ? ['### Notes', '', story.notes, ''] : []),
-    '### Evidence from the discovery meeting', '', ...story.evidence.map(quote), '',
+    // A blank line between quotes, or Markdown runs them into one paragraph.
+    '### Evidence from the discovery meeting', '', story.evidence.map(quote).join('\n\n'), '',
     story.confidence === 'inferred'
       ? '**Confidence:** inferred from the discussion, not stated outright. Confirm in refinement.'
       : '**Confidence:** stated by participants.',
@@ -99,12 +100,32 @@ function createIssue(gh, repo, title, body, labels) {
   return { number, url };
 }
 
-function addToBacklog(cfg, gh, url) {
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+// The board item for an Issue already on the board. GitHub adds a sub-issue to its parent's
+// board by itself, and its item list can lag a few seconds behind.
+function findItem(cfg, gh, url, wait) {
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    const list = gh.json(['project', 'item-list', String(cfg.board.number), '--owner', cfg.board.owner, '--limit', '1000', '--format', 'json']);
+    const item = (list?.items ?? []).find((i) => i.content?.url === url);
+    if (item) return item.id;
+    if (attempt < 4) wait(3000);
+  }
+  throw new Error(`${url} is on the board but its item can't be found yet. Run again in a minute.`);
+}
+
+function addToBacklog(cfg, gh, url, wait) {
   if (!cfg.board?.number) return;
-  const item = gh.json(['project', 'item-add', String(cfg.board.number), '--owner', cfg.board.owner, '--url', url, '--format', 'json']);
+  let itemId;
+  try {
+    itemId = gh.json(['project', 'item-add', String(cfg.board.number), '--owner', cfg.board.owner, '--url', url, '--format', 'json'])?.id;
+  } catch (err) {
+    if (!/already exists/i.test(err.stderr ?? err.message)) throw err;
+    itemId = findItem(cfg, gh, url, wait);
+  }
   const backlog = cfg.board.statusOptions?.backlog;
-  if (item?.id && backlog) {
-    gh.text(['project', 'item-edit', '--project-id', cfg.board.projectId, '--id', item.id,
+  if (itemId && backlog) {
+    gh.text(['project', 'item-edit', '--project-id', cfg.board.projectId, '--id', itemId,
       '--field-id', cfg.board.statusFieldId, '--single-select-option-id', backlog]);
   }
 }
@@ -114,33 +135,43 @@ function linkSubIssue(gh, repo, parent, child) {
   gh.text(['api', '-X', 'POST', `repos/${repo}/issues/${parent}/sub_issues`, '-F', `sub_issue_id=${id}`]);
 }
 
-// Creates what isn't created yet. `save` is called after every Issue with the results so
-// far, so a failure part-way leaves an accurate record to resume from.
-export function applyStories({ cfg, gh, proposal: p, results = {}, save = () => {}, log = () => {} }) {
+// Creates what isn't created yet. Each Issue is recorded the moment it exists, and each
+// later step (board, sub-issue link) as it completes, through `save`. So a run that stops
+// part-way resumes where it stopped and never creates an Issue twice.
+export function applyStories({ cfg, gh, proposal: p, results = {}, save = () => {}, log = () => {}, wait = pause }) {
   const repo = cfg.project.repo;
   let done = { ...results };
-  const record = (key, value) => {
-    done = { ...done, [key]: value };
+  const record = (key, patch) => {
+    done = { ...done, [key]: { ...(done[key] ?? {}), ...patch } };
     save(done);
+    return done[key];
+  };
+  const ensure = (key, title, body, labels) => done[key] ?? record(key, createIssue(gh, repo, title, body, labels));
+  const onBoard = (key) => {
+    if (!done[key].onBoard) {
+      addToBacklog(cfg, gh, done[key].url, wait);
+      record(key, { onBoard: true });
+    }
   };
   for (const epic of p.epics ?? []) {
     if (epic.existing) {
       if (!done[epic.key]) record(epic.key, { number: epic.existing, existing: true });
       continue;
     }
-    if (done[epic.key]) continue;
-    const issue = createIssue(gh, repo, epic.title, epicBody(epic, p), ['epic', 'ai-assisted']);
-    addToBacklog(cfg, gh, issue.url);
-    record(epic.key, issue);
-    log(`epic  #${issue.number} ${epic.title}`);
+    const fresh = !done[epic.key];
+    ensure(epic.key, epic.title, epicBody(epic, p), ['epic', 'ai-assisted']);
+    onBoard(epic.key);
+    if (fresh) log(`epic  #${done[epic.key].number} ${epic.title}`);
   }
   for (const story of p.stories) {
-    if (done[story.key]) continue;
-    const issue = createIssue(gh, repo, story.title, storyBody(story, p), ['story', 'ai-assisted']);
-    if (story.epic) linkSubIssue(gh, repo, done[story.epic].number, issue.number);
-    addToBacklog(cfg, gh, issue.url);
-    record(story.key, issue);
-    log(`story #${issue.number} ${story.title}${story.epic ? ` (under #${done[story.epic].number})` : ''}`);
+    const fresh = !done[story.key];
+    ensure(story.key, story.title, storyBody(story, p), ['story', 'ai-assisted']);
+    onBoard(story.key);
+    if (story.epic && !done[story.key].linked) {
+      linkSubIssue(gh, repo, done[story.epic].number, done[story.key].number);
+      record(story.key, { linked: true });
+    }
+    if (fresh) log(`story #${done[story.key].number} ${story.title}${story.epic ? ` (under #${done[story.epic].number})` : ''}`);
   }
   return done;
 }
