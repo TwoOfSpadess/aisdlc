@@ -1,6 +1,6 @@
 {
   "name": "aisdlc",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A governed AI software factory on GitHub: every stage has a human owner, AI autonomy is set per stage, and human gates are enforced by hooks and GitHub checks.",
   "author": { "name": "Ethan Catlin" },
   "keywords": ["sdlc", "governance", "github", "human-in-the-loop"]

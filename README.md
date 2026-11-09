@@ -9,7 +9,8 @@ people in at any stage: everything they need to pick up work is in GitHub.
 
 ## What you get
 
-- **A Claude Code plugin** with a skill per stage (`/aisdlc:intake`, `specify`, `plan`,
+- **A Claude Code plugin** with a skill per stage (`/aisdlc:intake`, `discovery` (a
+  discovery meeting transcript in, epics and user stories with evidence on the board out), `specify`, `plan`,
   `build`, `review-prep`, `verify`, `release`, `report`) plus `init`, `join` and `status`,
   and a hook that stops an AI session doing what its person may not do here.
 - **GitHub gates**: `aisdlc/sign-off`, `aisdlc/protected-paths`, `aisdlc/promotion` and

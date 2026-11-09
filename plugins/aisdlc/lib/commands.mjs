@@ -82,6 +82,10 @@ const WRAPPERS = new Set(['sh', 'bash', 'zsh', 'dash', 'pwsh', 'powershell', 'cm
 const HTTP_TOOLS = new Set(['curl', 'wget', 'invoke-restmethod', 'invoke-webrequest', 'irm', 'iwr']);
 
 function classifySegment(segment, depth) {
+  // The discovery skill's creator makes Issues and board moves through its own gh calls.
+  if (/create-stories\.mjs/.test(segment) && /--apply\b/.test(segment)) {
+    return [{ kind: 'issue-create' }, { kind: 'board-move', status: 'backlog' }];
+  }
   const aisdlc = segment.match(/aisdlc(?:\.mjs)?["']?\s+board\s+move\s+#?(\d+)\s+["']?([\w -]+?)["']?\s*$/i);
   if (aisdlc) return [{ kind: 'board-move', issue: Number(aisdlc[1]), status: aisdlc[2].trim() }];
   const w = words(segment);

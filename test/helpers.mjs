@@ -30,7 +30,7 @@ export function rawConfig(overrides = {}) {
     agent: { botLogins: ['acme-agent[bot]'] },
     board: {
       owner: 'acme', number: 1, projectId: 'P1', statusFieldId: 'F1',
-      statusOptions: { 'ready-for-dev': 'o-rfd', 'in-dev': 'o-indev', 'ready-for-prod': 'o-rfp', done: 'o-done', refining: 'o-ref' },
+      statusOptions: { backlog: 'backlog-id', 'ready-for-dev': 'o-rfd', 'in-dev': 'o-indev', 'ready-for-prod': 'o-rfp', done: 'o-done', refining: 'o-ref' },
     },
     standingApprovals: [{ task: 'aisdlc-build-daily', stage: 'build', may: ['comment', 'open-pr', 'push-branch', 'move-card'] }],
     ...overrides,

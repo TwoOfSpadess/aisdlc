@@ -23,7 +23,7 @@ it, and `test/` checks it.
 
 | Stage | Purpose | What the AI may do | The human gate |
 | --- | --- | --- | --- |
-| Intake | Requests, meetings and documents become Issues | Propose new Issues and updates from a source | Approves the proposal |
+| Intake | Requests, meetings and documents become Issues | Propose new Issues and updates from a source; turn a discovery meeting into epics and user stories with the quotes they came from | Approves the proposal |
 | Specify | A story's acceptance criteria get settled | Find gaps and conflicts, draft criteria | **Ready for Dev** |
 | Design | Large or risky work is planned before it's built | Draft a plan or decision record | Approves the plan; owns decisions |
 | Build | A story becomes a tested pull request | Tests first, code, one PR per story with evidence | Accountable for the code |

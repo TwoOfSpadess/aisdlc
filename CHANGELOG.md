@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- New skill, `/aisdlc:discovery`: reads a discovery meeting transcript, works out who is a
+  user or stakeholder, and proposes epics and user stories (As a / I want / so that) with
+  testable acceptance criteria, open questions, the quotes they came from, and whether each
+  was stated or inferred. Checks them against the backlog first.
+- `create-stories.mjs` creates an approved proposal on GitHub: epics, then stories as their
+  sub-issues, labeled and added to the board in Backlog. Dry run by default; resumable;
+  applies the same policy as the hook, so an unattended run needs a standing approval for
+  `create-issue` and `move-card`.
+
 ## 0.1.1
 
 Fixes from the first live run on GitHub (a throwaway canary repo).

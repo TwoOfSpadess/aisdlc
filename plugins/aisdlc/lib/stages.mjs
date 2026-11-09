@@ -5,9 +5,9 @@ export const STAGE_INFO = Object.freeze({
   intake: {
     title: 'Intake',
     purpose: 'Turn requests, meetings and documents into Issues on the backlog.',
-    ai: 'Reads a source once and proposes new Issues, updates and log entries.',
+    ai: 'Reads a source once and proposes new Issues and updates; turns a discovery call into epics and user stories with evidence.',
     gate: 'Approves the proposal before anything is written.',
-    skill: 'intake',
+    skill: 'intake, discovery',
   },
   specify: {
     title: 'Specify',

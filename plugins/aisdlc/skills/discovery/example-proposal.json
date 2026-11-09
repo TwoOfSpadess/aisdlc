@@ -1,0 +1,59 @@
+{
+  "source": {
+    "title": "Discovery call: field service scheduling",
+    "date": "2026-11-09",
+    "file": "transcripts/field-service-discovery.vtt",
+    "kind": "meeting transcript"
+  },
+  "epics": [
+    {
+      "key": "E1",
+      "title": "Dispatchers can plan a day's jobs",
+      "outcome": "A dispatcher builds tomorrow's schedule in one place, without spreadsheets.",
+      "scope": "In: assigning jobs to technicians, seeing conflicts. Out: invoicing (raised, deferred)."
+    },
+    { "key": "E2", "existing": 12 }
+  ],
+  "stories": [
+    {
+      "key": "S1",
+      "epic": "E1",
+      "title": "See every unassigned job for a day",
+      "persona": "a dispatcher",
+      "want": "to see all of tomorrow's unassigned jobs in one list, with address and time window",
+      "soThat": "I don't have to merge three spreadsheets every evening",
+      "why": "Today the dispatcher copies jobs from three regional sheets and misses some.",
+      "criteria": [
+        "The list shows every job for the chosen day that has no technician",
+        "Each job shows its address, time window and job type",
+        "A job that gets assigned leaves the list without a reload (inferred)"
+      ],
+      "openQuestions": [
+        "Should cancelled jobs appear, greyed out, or not at all?"
+      ],
+      "notes": "They described a map view; keep that as a later story once the list works.",
+      "confidence": "stated",
+      "evidence": [
+        { "speaker": "Dispatcher (Maria)", "at": "00:04:12", "quote": "Every night I'm merging three spreadsheets and I always miss one." }
+      ]
+    },
+    {
+      "key": "S2",
+      "epic": "E2",
+      "title": "Warn before double-booking a technician",
+      "persona": "a dispatcher",
+      "want": "a warning when I assign a job that overlaps another of the same technician's jobs",
+      "soThat": "customers aren't left waiting for someone who is still on another job",
+      "why": "Double bookings happen weekly and are found only when a customer calls.",
+      "criteria": [
+        "Assigning an overlapping job shows a warning naming the other job",
+        "The dispatcher can still assign it after the warning"
+      ],
+      "openQuestions": [],
+      "confidence": "inferred",
+      "evidence": [
+        { "speaker": "Operations manager", "at": "00:17:40", "quote": "We find out about double bookings when the customer rings." }
+      ]
+    }
+  ]
+}
