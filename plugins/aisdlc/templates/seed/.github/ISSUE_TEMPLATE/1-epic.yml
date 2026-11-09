@@ -1,0 +1,20 @@
+name: Epic
+description: A body of work. Its stories and spikes are sub-issues of it.
+labels: ["epic"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What is true for users once this epic is done?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: In scope and out of scope
+  - type: textarea
+    id: links
+    attributes:
+      label: Related docs and decisions
+      description: Link to docs/ and docs/decisions/ rather than copying them here.

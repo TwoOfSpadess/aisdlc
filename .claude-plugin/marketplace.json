@@ -1,0 +1,13 @@
+{
+  "name": "aisdlc",
+  "description": "The aisdlc framework: a governed, human-owned AI software development lifecycle on GitHub.",
+  "owner": { "name": "Ethan Catlin" },
+  "plugins": [
+    {
+      "name": "aisdlc",
+      "source": "./plugins/aisdlc",
+      "description": "Stage-owned AI development: skills for every stage, and hooks that keep human gates human.",
+      "version": "0.1.0"
+    }
+  ]
+}

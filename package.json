@@ -1,0 +1,14 @@
+{
+  "name": "aisdlc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A governed, human-owned AI software development lifecycle on GitHub.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"plugins/**\" \"test/**/*.test.mjs\"",
+    "check:leaks": "node scripts/check-leaks.mjs",
+    "validate": "claude plugin validate . && claude plugin validate ./plugins/aisdlc"
+  }
+}

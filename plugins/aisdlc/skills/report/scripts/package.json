@@ -1,0 +1,8 @@
+{
+  "name": "aisdlc-report-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "docx": "^9.12.0"
+  }
+}

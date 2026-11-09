@@ -1,0 +1,81 @@
+name: aisdlc gates
+
+# Posts the aisdlc/* commit statuses on a pull request's head commit:
+#   aisdlc/sign-off, aisdlc/protected-paths, aisdlc/promotion, aisdlc/evidence.
+# Managed by `aisdlc sync`; edits here are overwritten.
+#
+# pull_request_target, issue_comment and workflow_run all run this file and .aisdlc/ as
+# they are on the default branch, never as the pull request has them, so a pull request
+# can't loosen the rules it is checked against. Nothing from the pull request is checked
+# out or run.
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review, closed]
+  issue_comment:
+    types: [created, edited]
+  workflow_run:
+    workflows: ["aisdlc review relay"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  gates:
+    if: >-
+      github.event.action != 'closed' &&
+      (github.event_name != 'issue_comment' || github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      statuses: write
+    concurrency:
+      group: aisdlc-gates-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.head_branch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .aisdlc
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Evaluate the gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .aisdlc/bin/aisdlc.mjs ci gates
+
+  # Tidies up a story branch once its pull request is merged. Never touches a stage
+  # branch. GitHub's own "Automatically delete head branches" stays off: it can't skip
+  # one, so it would delete a stage branch on every promotion.
+  delete-merged-branch:
+    if: >-
+      github.event_name == 'pull_request_target' && github.event.action == 'closed' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .aisdlc
+          persist-credentials: false
+      - name: Delete the branch unless it is a stage branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if jq -e --arg b "$BRANCH" '(.environments.branches // ["dev","test","main"]) | index($b)' .aisdlc/config.json > /dev/null; then
+            echo "'$BRANCH' is a stage branch. Keeping it."; exit 0
+          fi
+          if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" 2>err.txt; then
+            echo "Deleted '$BRANCH'."
+          elif grep -q "Reference does not exist" err.txt; then
+            echo "'$BRANCH' was already deleted."
+          else
+            cat err.txt; exit 1
+          fi

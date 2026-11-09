@@ -1,0 +1,19 @@
+name: aisdlc review relay
+
+# A review changes who has signed off, so the gates must run again. This workflow does
+# nothing itself. Its completion triggers "aisdlc gates" through workflow_run, which runs
+# from the default branch: a pull_request_review run uses the pull request's own copy of
+# its workflow, so it must never be the one that posts statuses.
+# Managed by `aisdlc sync`; edits here are overwritten.
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Review on pull request ${{ github.event.pull_request.number }}. aisdlc gates will check it again."

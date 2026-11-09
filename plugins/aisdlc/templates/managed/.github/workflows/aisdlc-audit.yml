@@ -1,0 +1,41 @@
+name: aisdlc audit
+
+# The detective layer. Once a day, checks that every board move was made by someone who
+# owns it and that every merge into a stage branch had a real sign-off, recomputed from
+# the reviews and comments. Findings go to one open "aisdlc audit findings" Issue.
+#
+# Reading board moves needs a token that can read the project: add a repository secret
+# AISDLC_AUDIT_TOKEN (a fine-grained token or app token with read access to projects,
+# issues and pull requests). Without it, merges are still audited.
+# Managed by `aisdlc sync`; edits here are overwritten.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: How many days back to audit
+        default: "7"
+
+permissions: {}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .aisdlc
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Audit
+        env:
+          GH_TOKEN: ${{ secrets.AISDLC_AUDIT_TOKEN || github.token }}
+        run: node .aisdlc/bin/aisdlc.mjs ci audit --days "${{ inputs.days || '7' }}"

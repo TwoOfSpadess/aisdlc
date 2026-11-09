@@ -1,0 +1,69 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh issue delete *)",
+      "Bash(gh issue transfer *)",
+      "Bash(gh repo delete *)",
+      "Bash(git push --force *)",
+      "Bash(git push * --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f *)",
+      "PowerShell(gh issue delete *)",
+      "PowerShell(gh issue transfer *)",
+      "PowerShell(gh repo delete *)",
+      "PowerShell(git push --force *)",
+      "PowerShell(git push * --force *)",
+      "PowerShell(git push -f *)",
+      "PowerShell(git push * -f *)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.production)",
+      "Read(.dev.vars)",
+      "Read(.dev.vars.local)",
+      "Read(.dev.vars.production)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Edit(.env.production)",
+      "Edit(.dev.vars)",
+      "Edit(.dev.vars.local)",
+      "Edit(.dev.vars.production)"
+    ],
+    "ask": [
+      "Bash(gh label create *)",
+      "Bash(gh label edit *)",
+      "Bash(gh label delete *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh secret *)",
+      "Bash(gh variable *)",
+      "Bash(git reset --hard *)",
+      "PowerShell(gh label create *)",
+      "PowerShell(gh label edit *)",
+      "PowerShell(gh label delete *)",
+      "PowerShell(gh repo edit *)",
+      "PowerShell(gh secret *)",
+      "PowerShell(gh variable *)",
+      "PowerShell(git reset --hard *)"
+    ],
+    "allow": [
+      "Bash(node .aisdlc/bin/aisdlc.mjs whoami)",
+      "Bash(node .aisdlc/bin/aisdlc.mjs status *)",
+      "Bash(node .aisdlc/bin/aisdlc.mjs doctor *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh project item-list *)",
+      "Bash(gh project field-list *)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "{{framework.marketplace}}": {
+      "source": { "source": "github", "repo": "{{framework.repo}}" }
+    }
+  },
+  "enabledPlugins": {
+    "{{framework.plugin}}@{{framework.marketplace}}": true
+  }
+}

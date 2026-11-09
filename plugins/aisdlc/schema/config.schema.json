@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "aisdlc config",
+  "description": "Who owns each stage of delivery, how much the AI may do there, and which paths each owner guards. Checked by aisdlc (lib/config.mjs is the authority; this schema is for editors).",
+  "type": "object",
+  "required": ["version", "project", "people", "governance"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "project": {
+      "type": "object",
+      "required": ["repo"],
+      "properties": {
+        "name": { "type": "string" },
+        "repo": { "type": "string", "pattern": "^[\\w.-]+/[\\w.-]+$" }
+      }
+    },
+    "framework": {
+      "type": "object",
+      "description": "Where the aisdlc plugin is installed from. Point it at your organization's mirror.",
+      "properties": {
+        "repo": { "type": "string" },
+        "marketplace": { "type": "string" },
+        "plugin": { "type": "string" }
+      }
+    },
+    "people": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["github"],
+        "properties": {
+          "name": { "type": "string" },
+          "github": { "type": "string" },
+          "emails": { "type": "array", "items": { "type": "string" }, "description": "Git commit emails. A session acts as the person whose email git uses." }
+        }
+      }
+    },
+    "governance": { "$ref": "#/$defs/owned" },
+    "stages": {
+      "type": "object",
+      "properties": {
+        "intake": { "$ref": "#/$defs/stage" },
+        "specify": { "$ref": "#/$defs/stage" },
+        "design": { "$ref": "#/$defs/stage" },
+        "build": { "$ref": "#/$defs/stage" },
+        "review": { "$ref": "#/$defs/stage" },
+        "verify": { "$ref": "#/$defs/stage" },
+        "release": { "$ref": "#/$defs/stage" },
+        "operate": { "$ref": "#/$defs/stage" }
+      },
+      "additionalProperties": false
+    },
+    "environments": {
+      "type": "object",
+      "properties": {
+        "branches": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 3, "uniqueItems": true },
+        "urls": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "solo": {
+      "type": "object",
+      "properties": { "allowSelfSignoff": { "type": "boolean", "description": "Let an owner sign off on their own pull request with a /signoff <sha> comment. Defaults to true when there is one person." } }
+    },
+    "agent": {
+      "type": "object",
+      "properties": { "botLogins": { "type": "array", "items": { "type": "string" }, "description": "Logins of bots that run agents. Bots never sign off or own anything." } }
+    },
+    "board": { "type": "object", "description": "Written by aisdlc bootstrap." },
+    "standingApprovals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task", "stage", "may"],
+        "properties": {
+          "task": { "type": "string", "description": "The unattended task's name, e.g. aisdlc-build-daily" },
+          "stage": { "enum": ["intake", "specify", "design", "build", "review", "verify", "release", "operate"] },
+          "may": { "type": "array", "items": { "enum": ["comment", "create-issue", "open-pr", "push-branch", "move-card", "merge-dev"] } }
+        }
+      }
+    },
+    "secretFiles": { "type": "array", "items": { "type": "string" } },
+    "reports": { "type": "object" }
+  },
+  "$defs": {
+    "owned": {
+      "type": "object",
+      "required": ["owners"],
+      "properties": {
+        "owners": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "paths": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "owners": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "autonomy": { "enum": ["manual", "assist", "propose", "delegate"] },
+        "paths": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

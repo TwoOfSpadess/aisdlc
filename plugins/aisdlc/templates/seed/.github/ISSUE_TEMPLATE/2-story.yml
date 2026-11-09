@@ -1,0 +1,50 @@
+name: Story
+description: Something a user wants to be able to do. No code knowledge needed.
+labels: ["story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it the way you would say it out loud. Half a story that is true beats a
+        full one that is guessed: leave blank what you're not sure of, and it gets filled
+        in during refinement. After creating it, set its parent epic.
+  - type: textarea
+    id: story
+    attributes:
+      label: The story
+      value: |
+        **As** a
+        **I want**
+        **so that**
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What goes wrong today without it
+      description: A real moment beats a general principle.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: |
+        Each one something a tester can check. Keep the "- [ ]" on each line.
+        A story is not Ready for Dev until these are complete and Open questions is empty.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: questions
+    attributes:
+      label: Open questions
+      description: Anything unsettled, one checkbox each. Ticked when answered.
+      value: |
+        - [ ]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Out of scope, links, sketches. Layout details here are a starter set; behavior goes in the criteria.

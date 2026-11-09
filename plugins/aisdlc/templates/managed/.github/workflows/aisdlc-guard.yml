@@ -1,0 +1,33 @@
+name: aisdlc guard
+
+# Stage branches change only through a merged pull request. Where the plan has no
+# rulesets this can't stop a direct push, but it makes sure one is never silent: a push
+# without a merged pull request behind it, or a force push, opens an Issue.
+# Managed by `aisdlc sync`; edits here are overwritten.
+
+on:
+  push:
+    branches: {{branches.json}}
+
+permissions: {}
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .aisdlc
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Was this a merged pull request?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .aisdlc/bin/aisdlc.mjs ci guard

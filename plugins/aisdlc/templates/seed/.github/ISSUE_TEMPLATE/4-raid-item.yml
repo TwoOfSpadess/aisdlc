@@ -1,0 +1,33 @@
+name: RAID item
+description: A risk, assumption, problem, decision or action item. Owned, dated and reviewed.
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: Add the matching label (risk, assumption, problem, decision or action-item) after creating it.
+      options: [Risk, Assumption, Problem, Decision, Action item]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: |
+        Risk: Likelihood / Impact / Plan / Threatens (releases and stories as #n).
+        Assumption: what we believe, and how and by when it will be checked.
+        Decision: the question, the options, and who decides.
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      placeholder: "@login"
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: Due, or check again by
+      placeholder: YYYY-MM-DD

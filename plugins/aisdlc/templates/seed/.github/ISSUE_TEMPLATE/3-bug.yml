@@ -1,0 +1,28 @@
+name: Bug
+description: Something doesn't work as specified.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Steps, where, when. Screenshots welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ]
+  - type: input
+    id: related
+    attributes:
+      label: Related story
+      placeholder: "#12"
