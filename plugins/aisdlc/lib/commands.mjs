@@ -98,8 +98,19 @@ function classifySegment(segment, depth) {
   }
   const at = names.findIndex((n) => n === 'gh' || n === 'git');
   if (at !== -1) actions.push(...(names[at] === 'gh' ? classifyGh(w.slice(at + 1)) : classifyGit(w.slice(at + 1))));
+  // A "/signoff <sha>" comment is a sign-off: the same human gate as approving.
+  if (/\/signoff\b/i.test(segment) && actions.some((a) => COMMENT_KINDS.has(a.kind))) {
+    actions.push({ kind: 'pr-approve', pr: null, via: 'a /signoff comment' });
+  }
   return actions;
 }
+
+const COMMENT_KINDS = new Set(['comment', 'api-write', 'gh-write']);
+// A comment's body file, so the hook can look inside it for "/signoff".
+const commentAction = (args) => {
+  const bodyFile = flagValue(args, '--body-file', '-F');
+  return bodyFile ? { kind: 'comment', bodyFile } : { kind: 'comment' };
+};
 
 const READ_ONLY_GH = new Set(['search', 'browse', 'status', 'auth', 'help', 'version', 'completion', 'cache', 'attestation']);
 
@@ -107,7 +118,7 @@ function classifyGh([group, verb, ...args]) {
   const all = [verb, ...args].filter((x) => x !== undefined);
   switch (group) {
     case 'pr': return classifyGhPr(verb, args);
-    case 'issue': return classifyGhIssue(verb);
+    case 'issue': return classifyGhIssue(verb, args);
     case 'project': {
       if (['list', 'view', 'item-list', 'field-list'].includes(verb)) return [];
       if (verb === 'item-edit') {
@@ -142,24 +153,24 @@ function classifyGhPr(verb, args) {
     case 'merge': return [{ kind: 'pr-merge', pr: prNumber(positional(args)[0]) }];
     case 'review':
       if (args.some((a) => a === '--approve' || a === '-a')) return [{ kind: 'pr-approve', pr: prNumber(positional(args)[0]) }];
-      if (args.some((a) => a === '--comment' || a === '-c')) return [{ kind: 'comment' }];
+      if (args.some((a) => a === '--comment' || a === '-c')) return [commentAction(args)];
       return [{ kind: 'gh-write', what: 'gh pr review' }];
     case 'create': return [{ kind: 'pr-create' }];
-    case 'comment': return [{ kind: 'comment' }];
+    case 'comment': return [commentAction(args)];
     case 'edit': case 'ready': case 'close': case 'reopen': case 'lock': case 'unlock': case 'update-branch':
       return [{ kind: 'gh-write', what: `gh pr ${verb}` }];
     default: return [];
   }
 }
 
-function classifyGhIssue(verb) {
+function classifyGhIssue(verb, args = []) {
   switch (verb) {
     case 'close': return [{ kind: 'issue-close' }];
     case 'delete': case 'transfer': return [{ kind: 'issue-delete' }];
     case 'reopen': return [{ kind: 'issue-reopen' }];
     case 'create': return [{ kind: 'issue-create' }];
     case 'edit': return [{ kind: 'issue-edit' }];
-    case 'comment': return [{ kind: 'comment' }];
+    case 'comment': return [commentAction(args)];
     case 'lock': case 'unlock': case 'pin': case 'unpin': case 'develop':
       return [{ kind: 'gh-write', what: `gh issue ${verb}` }];
     default: return [];

@@ -43,7 +43,7 @@ export function evaluateSignoff({ cfg, pr, reviews = [], comments = [] }) {
     const self = comments.find((c) => isOwner(c.user) && signoffSha(c.body) && pr.headSha.startsWith(signoffSha(c.body)));
     if (self) return ok(`Signed off by @${self.user} (${stage} owner, /signoff on ${pr.headSha.slice(0, 7)})`);
   }
-  const who = [...owners].map((o) => `@${o}`).join(', ') || 'nobody';
+  const who = loginsOf(cfg, ownersOf(cfg, stage)).map((o) => `@${o}`).join(', ') || 'nobody';
   const how = cfg.solo.allowSelfSignoff ? `approve, or comment "/signoff ${pr.headSha.slice(0, 7)}"` : 'approve (not the author)';
   return pending(`Waiting for a ${stage} owner (${who}) to ${how}`);
 }
@@ -109,10 +109,11 @@ export function evaluateAll(input) {
 }
 
 // A push that landed on a protected branch without a merged PR, or rewrote history.
-export function evaluateGuard({ cfg, branch, forced, mergedPrCount }) {
-  const [, ...guarded] = cfg.environments.branches;
-  if (!guarded.includes(branch) && branch !== cfg.environments.branches[0]) return null;
+// Creating a branch from commits that already exist (bootstrap does) brings nothing new.
+export function evaluateGuard({ cfg, branch, forced, mergedPrCount, created = false, newCommits = 1 }) {
+  if (!cfg.environments.branches.includes(branch)) return null;
   if (forced) return 'was force-pushed, which rewrites its history';
+  if (created && newCommits === 0) return null;
   if (mergedPrCount === 0) return 'received a direct push that did not come through a pull request';
   return null;
 }

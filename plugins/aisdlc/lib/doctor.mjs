@@ -16,7 +16,8 @@ function check(ok, label, fix) {
   return { ok: Boolean(ok), label, fix: ok ? '' : fix };
 }
 
-const read = (root, rel) => (existsSync(path.join(root, rel)) ? readFileSync(path.join(root, rel), 'utf8') : null);
+// Read with LF line endings, so a Windows checkout (core.autocrlf) isn't reported as drift.
+const read = (root, rel) => (existsSync(path.join(root, rel)) ? readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n') : null);
 
 export function localChecks(root) {
   let cfg;

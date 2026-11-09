@@ -27,9 +27,12 @@ export function hasTemplates() {
   return existsSync(TEMPLATES);
 }
 
+// Line endings don't count as a change: a Windows checkout (core.autocrlf) has CRLF.
+export const sameText = (a, b) => a !== null && b !== null && a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
 function writeIfChanged(file, content) {
   const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
-  if (before === content) return 'unchanged';
+  if (sameText(before, content)) return 'unchanged';
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, content);
   return before === null ? 'created' : 'updated';

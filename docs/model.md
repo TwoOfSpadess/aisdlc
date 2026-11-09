@@ -56,7 +56,8 @@ judgment, what should change) are the evidence for raising or lowering a stage's
 Never delegated, never taken by an unattended run, and in the owner's own session
 confirmed by the owner each time:
 
-- approving a pull request, and merging a promotion past the first stage branch;
+- approving a pull request (an approving review or a `/signoff` comment), and merging a
+  promotion past the first stage branch;
 - moving a card to Ready for Dev, Ready for Prod or Done (closing the Issue);
 - publishing a release;
 - changing an owned path you don't own (you flag it instead).

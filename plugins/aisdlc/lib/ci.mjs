@@ -57,13 +57,17 @@ export function runGuard({ cfg, gh, event, log = console.log, wait = sleep }) {
   const sha = event.payload.after;
   let merged = 0;
   // GitHub can take a few seconds to link a fresh merge commit to its pull request.
-  for (let attempt = 1; attempt <= 4; attempt += 1) {
+  const createdOnly = event.payload.created && (event.payload.commits ?? []).length === 0;
+  for (let attempt = 1; attempt <= 4 && !createdOnly; attempt += 1) {
     const pulls = gh.json(['api', `repos/${event.repo}/commits/${sha}/pulls`]) ?? [];
     merged = pulls.filter((p) => p.base.ref === branch && p.merged_at).length;
     if (merged || event.payload.forced) break;
     if (attempt < 4) wait(15000);
   }
-  const problem = evaluateGuard({ cfg, branch, forced: event.payload.forced, mergedPrCount: merged });
+  const problem = evaluateGuard({
+    cfg, branch, forced: event.payload.forced, mergedPrCount: merged,
+    created: Boolean(event.payload.created), newCommits: (event.payload.commits ?? []).length,
+  });
   if (!problem) return log('Landed through a merged pull request. Nothing to report.');
   const actor = event.payload.sender?.login ?? 'someone';
   gh.text(['issue', 'create', '--repo', event.repo, '--title', `aisdlc: '${branch}' ${problem}`, '--body',

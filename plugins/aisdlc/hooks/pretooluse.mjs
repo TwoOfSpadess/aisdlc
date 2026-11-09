@@ -10,6 +10,7 @@
 // normal permission flow: GitHub's checks are the binding layer, this is the seatbelt.
 
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { personByEmail, readConfig } from '../lib/config.mjs';
 import { classify, mentionsSecretFile, writtenPaths } from '../lib/commands.mjs';
@@ -41,8 +42,19 @@ function fileActions(cfg, root, tool, file) {
   return [{ kind: 'write-path', path: rel }];
 }
 
-function shellActions(cfg, command) {
+// A comment posted from a file is a sign-off if the file says "/signoff".
+function signoffInBodyFile(action, cwd) {
+  if (action.kind !== 'comment' || !action.bodyFile || action.bodyFile === '-') return false;
+  try {
+    return /\/signoff\b/i.test(readFileSync(path.resolve(cwd, action.bodyFile), 'utf8'));
+  } catch {
+    return false;
+  }
+}
+
+function shellActions(cfg, command, cwd) {
   const actions = classify(command);
+  if (actions.some((a) => signoffInBodyFile(a, cwd))) actions.push({ kind: 'pr-approve', pr: null, via: 'a /signoff comment' });
   if (mentionsSecretFile(command, (w) => isSecretFile(w, cfg.secretFiles))) actions.push({ kind: 'secret-file' });
   for (const pattern of writtenPaths(command, ownedAreas(cfg).map((a) => a.pattern))) {
     actions.push({ kind: 'write-path', path: pattern.replace(/^\//, '') });
@@ -60,7 +72,7 @@ export function hookDecision(input, { env = process.env } = {}) {
   const cfg = readConfig(root);
   if (!cfg) return null;
 
-  const actions = isShell ? shellActions(cfg, args.command ?? '') : fileActions(cfg, root, tool, path.resolve(cwd, file));
+  const actions = isShell ? shellActions(cfg, args.command ?? '', cwd) : fileActions(cfg, root, tool, path.resolve(cwd, file));
   if (actions.length === 0) return null;
   const ctx = {
     cfg,

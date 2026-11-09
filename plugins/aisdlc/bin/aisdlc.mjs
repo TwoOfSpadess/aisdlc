@@ -178,8 +178,13 @@ function cmdBoardMove([issueArg, ...statusWords]) {
   const person = personByEmail(cfg, gitEmail(root));
   if (!mayMove(cfg, person?.id, status.key)) throw new Error(`You can't move cards to ${status.name} here. See docs/how-we-work.md.`);
   const gh = makeGh();
-  const item = boardItems(cfg, gh).find((i) => i.content.number === issue);
-  if (!item) throw new Error(`#${issue} isn't on the board.`);
+  // GitHub's item list can lag a few seconds behind an item just added to the board.
+  let item = null;
+  for (let attempt = 1; attempt <= 4 && !item; attempt += 1) {
+    item = boardItems(cfg, gh).find((i) => i.content.number === issue) ?? null;
+    if (!item && attempt < 4) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000);
+  }
+  if (!item) throw new Error(`#${issue} isn't on the board. Add it (gh project item-add), or turn on the board's auto-add workflow.`);
   gh.text(['project', 'item-edit', '--project-id', cfg.board.projectId, '--id', item.id,
     '--field-id', cfg.board.statusFieldId, '--single-select-option-id', cfg.board.statusOptions[status.key]]);
   console.log(`#${issue}: ${item.status ?? 'no status'} -> ${status.name}`);

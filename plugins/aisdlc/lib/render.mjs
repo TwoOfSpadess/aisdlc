@@ -73,7 +73,7 @@ ${boardTable(cfg)}
 
 Work goes feature branch -> \`${first}\`${later.map((b) => ` -> \`${b}\``).join('')}, each step a pull request.
 A pull request into \`${first}\` needs a sign-off from a **review** owner; a promotion
-needs one from a **release** owner.${cfg.solo.allowSelfSignoff ? ' Working solo, the owner signs off with a comment: `/signoff <first 7 characters of the head commit>`. A new push cancels it.' : ''}
+needs one from a **release** owner.${cfg.solo.allowSelfSignoff ? ' Working solo, the owner signs off with a comment: `/signoff <first 7 characters of the head commit>`. A new push cancels it. (From Git Bash on Windows, `gh` turns a leading `/` into a file path: post it on GitHub, or set `MSYS_NO_PATHCONV=1`.)' : ''}
 
 Required checks: \`aisdlc/sign-off\`, \`aisdlc/protected-paths\`, \`aisdlc/promotion\`, \`aisdlc/evidence\`.
 
