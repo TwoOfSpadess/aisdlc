@@ -42,6 +42,9 @@ any change, then `doctor` confirms the repo matches.
 
 ## Across companies
 
+Standing it up in an organization for the first time, step by step: [rollout.md](rollout.md).
+
+
 - **Mirror the framework into each company's organization** (`<org>/aisdlc`) at a release
   tag, and set `framework.repo` in each repo's config to the mirror. The company can audit
   it, it keeps working if you leave, and nobody needs access to your repos. Repos in that

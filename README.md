@@ -37,6 +37,8 @@ anything until you say so.
 - [The model](docs/model.md): stages, owners, autonomy, gates, the board.
 - [Enforcement](docs/enforcement.md): what binds, on which GitHub plan, and the honest limits.
 - [Adopting](docs/adopting.md): new repos, existing ones, live ones, new people, other companies.
+- [Rolling out to an organization](docs/rollout.md): the exact steps for an org that has
+  never used it, with a pilot repo and a first project, touching nothing else in the org.
 - [Security](docs/security.md) and [research](docs/research.md) behind the design.
 - [Design decisions](docs/decisions.md).
 

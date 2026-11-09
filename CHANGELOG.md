@@ -9,6 +9,8 @@ Fixes from creating stories on the live canary.
 - An Issue GitHub has already put on the board (new boards auto-add sub-issues) is found
   and still set to Backlog, instead of failing with "Content already exists".
 - Evidence quotes render as separate quotes on GitHub.
+- `docs/rollout.md`: the step-by-step for standing aisdlc up in an organization that has
+  never used it (a framework copy, a pilot repo, a first project), touching nothing else.
 
 ## 0.2.0
 
