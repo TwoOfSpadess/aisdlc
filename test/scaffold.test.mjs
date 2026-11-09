@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { readConfig } from '../plugins/aisdlc/lib/config.mjs';
 import { localChecks } from '../plugins/aisdlc/lib/doctor.mjs';
 import { adoptionMode, fill, init, mergeAdditive, sync, upsertBlock } from '../plugins/aisdlc/lib/scaffold.mjs';
+import { VERSION } from '../plugins/aisdlc/lib/version.mjs';
 import { tempRepo } from './helpers.mjs';
 
 const read = (dir, rel) => readFileSync(path.join(dir, rel), 'utf8');
@@ -92,7 +93,7 @@ test('doctor finds drift', (t) => {
   writeFileSync(path.join(repo.dir, 'docs/how-we-work.md'), 'edited by hand');
   writeFileSync(path.join(repo.dir, '.aisdlc/VERSION'), '0.0.1\n');
   const failing = localChecks(repo.dir).filter((c) => !c.ok).map((c) => c.label);
-  assert.deepEqual(failing, ['Vendored runtime is 0.1.0', 'docs/how-we-work.md matches the config']);
+  assert.deepEqual(failing, [`Vendored runtime is ${VERSION}`, 'docs/how-we-work.md matches the config']);
 });
 
 test('adoption mode recognizes a live repo by its tags', (t) => {
